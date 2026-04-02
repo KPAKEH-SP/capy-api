@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-chat-type-enum
+      author: Denis
+      runOnChange: false
+      changes:
+        - sql:
+            sql: CREATE TYPE chat_type AS ENUM ('PRIVATE', 'GROUP');
+            splitStatements: false
+      rollback:
+        - sql:
+            sql: DROP TYPE IF EXISTS chat_type;

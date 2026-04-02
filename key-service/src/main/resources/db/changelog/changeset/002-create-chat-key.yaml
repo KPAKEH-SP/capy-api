@@ -1,0 +1,41 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-create-chat-key
+      author: Denis
+      changes:
+        - createTable:
+            tableName: chat_key
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: chat_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: user_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: encrypted_key
+                  type: TEXT
+                  constraints:
+                    nullable: false
+        - addUniqueConstraint:
+            tableName: chat_key
+            columnNames: chat_id, user_id
+            constraintName: uq_chat_key
+        - createIndex:
+            tableName: chat_key
+            indexName: idx_chat_key_chat_id_user_id
+            columns:
+              - column:
+                  name: chat_id
+              - column:
+                  name: user_id

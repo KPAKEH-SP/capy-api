@@ -1,0 +1,32 @@
+:80 {
+    handle /internal/** {
+        respond 403
+    }
+
+    handle /api/auth/* {
+        reverse_proxy auth-service:8080
+    }
+
+    handle /api/chat/* {
+        reverse_proxy chats-service:8081
+    }
+
+    handle /api/key/* {
+        reverse_proxy key-service:8082
+    }
+
+    handle /api/friends/* {
+        reverse_proxy friends-service:8083
+    }
+
+    handle /api/profiles/* {
+        reverse_proxy profile-service:8084
+    }
+
+    handle /ws-chat/* {
+        reverse_proxy chats-service:8081 {
+            header_up Upgrade {http.upgrade}
+            header_up Connection "upgrade"
+        }
+    }
+}

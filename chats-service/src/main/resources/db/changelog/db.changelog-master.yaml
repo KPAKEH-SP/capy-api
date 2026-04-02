@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/changeset/001-create-chat-type-enum.yaml
+  - include:
+      file: db/changelog/changeset/002-create-chat-table.yaml
+  - include:
+      file: db/changelog/changeset/003-create-chat-member-table.yaml
+  - include:
+      file: db/changelog/changeset/004-create-message-table.yaml
+  - include:
+      file: db/changelog/changeset/005-add-last-message.yaml
+  - include:
+      file: db/changelog/changeset/006-create-indexes.yaml

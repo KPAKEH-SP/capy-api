@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-friend-status-enum
+      author: Denis
+      runOnChange: false
+      changes:
+        - sql:
+            sql: CREATE TYPE friend_status AS ENUM ('WAITING', 'ACCEPTED');
+            splitStatements: false
+      rollback:
+        - sql:
+            sql: DROP TYPE IF EXISTS friend_status;
