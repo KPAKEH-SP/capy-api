@@ -16,11 +16,8 @@ import java.util.UUID;
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    @Column(name = "user_id", unique = true, nullable = false)
+    @Column(name = "user_id", nullable = false)
     private UUID userId;
-
-    @Column(name = "user_tag", unique = true, nullable = false)
-    private String userTag;
 
     @Column(name = "email", unique = true, nullable = false)
     private String email;

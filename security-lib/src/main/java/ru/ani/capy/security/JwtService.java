@@ -16,11 +16,7 @@ public class JwtService {
     }
 
     public UUID getUserId(String token) {
-        return UUID.fromString(getClaims(token).get("userId", String.class));
-    }
-
-    public String getUserTag(String token) {
-        return getClaims(token).getSubject();
+        return UUID.fromString(getClaims(token).getSubject());
     }
 
     public boolean validateToken(String token) {

@@ -3,22 +3,17 @@ package ru.ani.kapi.authservice.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.ani.kapi.authservice.client.ProfileServiceClient;
-import ru.ani.kapi.authservice.dto.JwtAuthenticationDto;
-import ru.ani.kapi.authservice.dto.UserCredentialDto;
-import ru.ani.kapi.authservice.dto.UserDto;
-import ru.ani.kapi.authservice.dto.UserResponseDto;
+import ru.ani.kapi.authservice.dto.*;
 import ru.ani.kapi.authservice.entity.User;
 import ru.ani.kapi.authservice.repository.UserRepository;
-import ru.ani.kapi.authservice.security.CustomUserDetails;
 import ru.ani.kapi.authservice.security.jwt.JwtService;
 
 import java.time.Instant;
-import java.util.Optional;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -29,55 +24,51 @@ public class AuthService {
     private final ProfileServiceClient profileServiceClient;
 
     public UserResponseDto authMe(Authentication authentication) {
-        CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
-
-        return UserResponseDto.builder()
-                .id(userDetails.user().getUserId())
-                .tag(userDetails.user().getUserTag())
-                .build();
+        UUID userId = (UUID) authentication.getPrincipal();
+        return new UserResponseDto(userId);
     }
 
-    public JwtAuthenticationDto signIn(UserCredentialDto userCredentialDto) throws AuthenticationException {
-        User user = findByCredentials(userCredentialDto);
-        return jwtService.generateAuthenticationToken(user.getUserTag(), user.getUserId());
+    public AuthTokens signIn(UserCredentialDto dto) {
+        User user = findByCredentials(dto);
+        return toTokenResponse(user);
     }
 
-    public JwtAuthenticationDto refreshToken(String refreshToken) throws Exception {
-        if (refreshToken != null && jwtService.validateToken(refreshToken)) {
-            User user = findByUserTag(jwtService.getUserTag(refreshToken));
-            return jwtService.refreshAccessToken(user.getUserTag(), user.getUserId(), refreshToken);
-        }
-        throw new BadCredentialsException("Invalid refresh token");
+    public AccessTokenResponseDto refreshToken(String refreshToken) {
+        jwtService.validateToken(refreshToken);
+        User user = findById(jwtService.getUserId(refreshToken));
+        return new AccessTokenResponseDto(
+                jwtService.generateAccessToken(user.getUserId())
+        );
     }
 
     @Transactional
-    public JwtAuthenticationDto addUser(UserDto userDto) {
+    public AuthTokens addUser(UserDto userDto) {
         User user = new User();
-        user.setUserTag(userDto.getUserTag());
-        user.setEmail(userDto.getEmail());
-        user.setPassword(passwordEncoder.encode(userDto.getPassword()));
+        user.setEmail(userDto.email());
+        user.setPassword(passwordEncoder.encode(userDto.password()));
         user.setCreatedAt(Instant.now());
         user = userRepository.save(user);
 
-        profileServiceClient.createProfile(user.getUserId(), user.getUserTag());
+        profileServiceClient.createProfile(user.getUserId(), userDto.userTag());
 
-        return jwtService.generateAuthenticationToken(user.getUserTag(), user.getUserId());
+        return toTokenResponse(user);
     }
 
-    private User findByCredentials(UserCredentialDto userCredentialDto) throws AuthenticationException {
-        Optional<User> optionalUser = userRepository.findUserByUserTag(userCredentialDto.getUserTag());
-
-        if (optionalUser.isPresent()) {
-            User user = optionalUser.get();
-            if (passwordEncoder.matches(userCredentialDto.getPassword(), user.getPassword())) {
-                return user;
-            }
-        }
-
-        throw new BadCredentialsException("Invalid credentials");
+    private AuthTokens toTokenResponse(User user) {
+        return new AuthTokens(
+                jwtService.generateAccessToken(user.getUserId()),
+                jwtService.generateRefreshToken(user.getUserId())
+        );
     }
 
-    private User findByUserTag(String userTag) throws Exception {
-        return userRepository.findUserByUserTag(userTag).orElseThrow(() -> new Exception(String.format("User with user tag %s not found", userTag)));
+    private User findByCredentials(UserCredentialDto dto) {
+        return userRepository.findByEmail(dto.email())
+                .filter(user -> passwordEncoder.matches(dto.password(), user.getPassword()))
+                .orElseThrow(() -> new BadCredentialsException("Invalid credentials"));
+    }
+
+    private User findById(UUID id) {
+        return userRepository.findById(id)
+                .orElseThrow(() -> new BadCredentialsException("Invalid refresh token"));
     }
 }

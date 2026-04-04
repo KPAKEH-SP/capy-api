@@ -11,18 +11,18 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
-import ru.ani.kapi.authservice.security.CustomUserDetails;
-import ru.ani.kapi.authservice.security.CustomUserServiceImpl;
 
 import java.io.IOException;
+import java.util.List;
+import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
 public class JwtFilter extends OncePerRequestFilter {
     private final JwtService jwtService;
-    private final CustomUserServiceImpl customUserService;
 
     @Override
     protected void doFilterInternal(@NonNull HttpServletRequest request,
@@ -33,8 +33,11 @@ public class JwtFilter extends OncePerRequestFilter {
             if (token != null
                     && jwtService.validateToken(token)
                     && SecurityContextHolder.getContext().getAuthentication() == null) {
-
-                setCustomUserDetailsToSecurityContextHolder(token);
+                UUID userId = jwtService.getUserId(token);
+                UsernamePasswordAuthenticationToken authentication =
+                        new UsernamePasswordAuthenticationToken(userId, null, List.of());
+                authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                SecurityContextHolder.getContext().setAuthentication(authentication);
             }
 
             filterChain.doFilter(request, response);
@@ -47,21 +50,8 @@ public class JwtFilter extends OncePerRequestFilter {
         }
     }
 
-    private void setCustomUserDetailsToSecurityContextHolder(String token) {
-        String userTag = jwtService.getUserTag(token);
-        CustomUserDetails customUserDetails = customUserService.loadUserByUsername(userTag);
-        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(customUserDetails,
-                null, customUserDetails.getAuthorities());
-        SecurityContextHolder.getContext().setAuthentication(authentication);
-    }
-
     private String getTokenFromRequest(HttpServletRequest request) {
         String bearerToken = request.getHeader(HttpHeaders.AUTHORIZATION);
-
-        if (bearerToken != null && bearerToken.startsWith("Bearer ")) {
-            return bearerToken.substring(7);
-        }
-
-        return null;
+        return (bearerToken != null && bearerToken.startsWith("Bearer ")) ? bearerToken.substring(7) : null;
     }
 }
