@@ -13,7 +13,8 @@ services:
       - auth-service
       - chats-service
       - key-service
-      - friends-service
+      - friend-service
+      - profile-service
     networks:
       - capy-network
 
@@ -46,6 +47,11 @@ services:
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: 123456
       SERVICES_PROFILE_URL: http://profile-service:8084
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
     depends_on:
       postgres:
         condition: service_healthy
@@ -96,11 +102,11 @@ services:
     networks:
       - capy-network
 
-  friends-service:
+  friend-service:
     build:
       context: .
-      dockerfile: friends-service/Dockerfile
-    container_name: capy-friends
+      dockerfile: friend-service/Dockerfile
+    container_name: capy-friend
     expose:
       - "8083"
     environment:
@@ -122,7 +128,7 @@ services:
     build:
       context: .
       dockerfile: profile-service/Dockerfile
-    container_name: capy-profiles
+    container_name: capy-profile
     expose:
       - "8084"
     environment:
