@@ -19,12 +19,17 @@ public class ProfileController {
 
     @GetMapping("/my")
     public ResponseEntity<ProfileResponse> getUserProfile(@AuthenticationPrincipal UUID currentUserId) {
-        return ResponseEntity.ok(profileService.getUserProfile(currentUserId));
+        return ResponseEntity.ok(profileService.getUserProfileById(currentUserId));
     }
 
     @GetMapping("/{userId}")
     public ResponseEntity<ProfileResponse> getUserProfileById(@PathVariable UUID userId) {
-        return ResponseEntity.ok(profileService.getUserProfile(userId));
+        return ResponseEntity.ok(profileService.getUserProfileById(userId));
+    }
+
+    @GetMapping("/{userTag}")
+    public ResponseEntity<ProfileResponse> getUserProfileByUserTag(@PathVariable String userTag) {
+        return ResponseEntity.ok(profileService.getUserProfileByUserTag(userTag));
     }
 
     @PostMapping("/batch")

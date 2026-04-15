@@ -18,7 +18,7 @@ import java.util.UUID;
 public class ProfileService {
     private final ProfileRepository profileRepository;
 
-    public ProfileResponse getUserProfile(UUID userId) {
+    public ProfileResponse getUserProfileById(UUID userId) {
         Profile profile = profileRepository.findById(userId).orElseThrow(() -> new ProfileNotFoundException(userId));
         return toResponse(profile);
     }
@@ -28,6 +28,11 @@ public class ProfileService {
                 .stream()
                 .map(this::toResponse)
                 .toList();
+    }
+
+    public ProfileResponse getUserProfileByUserTag(String userTag) {
+        Profile profile = profileRepository.findProfileByUserTag(userTag).orElseThrow(() -> new ProfileNotFoundException(userTag));
+        return toResponse(profile);
     }
 
     private ProfileResponse toResponse(Profile profile) {
