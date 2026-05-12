@@ -1,0 +1,13 @@
+spring:
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://localhost:5432/capy
+    username: postgres
+    password: 123456
+
+jwt:
+  secret: "xBlqiXipgi8Z1lC1vNhz7BNODzTGzNj2oDXcZY0YRO1"
+
+services:
+  key-service:
+    url: http://localhost:8082

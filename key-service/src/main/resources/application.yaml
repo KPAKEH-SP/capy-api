@@ -3,17 +3,14 @@ server:
   shutdown: graceful
 
 spring:
-  datasource:
-    driver-class-name: org.postgresql.Driver
-    url: jdbc:postgresql://postgres:5432/capy
-    username: postgres
-    password: 123456
   liquibase:
     enabled: true
   jpa:
     hibernate:
       ddl-auto: none
     show-sql: true
+  profiles:
+    active: dev
 
 management:
   endpoints:
@@ -26,7 +23,7 @@ management:
         enabled: true
 
 jwt:
-  secret: "..."
+  secret: "xBlqiXipgi8Z1lC1vNhz7BNODzTGzNj2oDXcZY0YRO1"
 
 springdoc:
   api-docs:

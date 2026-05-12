@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-add-friend-status-cast
+      author: Denis
+      changes:
+        - sql:
+            sql: CREATE CAST (varchar AS friend_status) WITH INOUT AS IMPLICIT;
+            splitStatements: false
+      rollback:
+        - sql:
+            sql: DROP CAST IF EXISTS (varchar AS friend_status);

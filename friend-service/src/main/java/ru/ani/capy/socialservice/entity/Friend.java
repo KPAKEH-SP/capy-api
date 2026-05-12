@@ -24,7 +24,7 @@ public class Friend {
     @Column(columnDefinition = "friend_status", nullable = false)
     private FriendStatus status = FriendStatus.WAITING;
 
-    private OffsetDateTime createdAt;
-    private OffsetDateTime updatedAt;
+    private OffsetDateTime createdAt = OffsetDateTime.now();
+    private OffsetDateTime updatedAt = OffsetDateTime.now();
 }
 

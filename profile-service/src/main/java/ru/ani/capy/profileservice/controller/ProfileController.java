@@ -22,12 +22,12 @@ public class ProfileController {
         return ResponseEntity.ok(profileService.getUserProfileById(currentUserId));
     }
 
-    @GetMapping("/{userId}")
+    @GetMapping("/by-id/{userId}")
     public ResponseEntity<ProfileResponse> getUserProfileById(@PathVariable UUID userId) {
         return ResponseEntity.ok(profileService.getUserProfileById(userId));
     }
 
-    @GetMapping("/{userTag}")
+    @GetMapping("/by-tag/{userTag}")
     public ResponseEntity<ProfileResponse> getUserProfileByUserTag(@PathVariable String userTag) {
         return ResponseEntity.ok(profileService.getUserProfileByUserTag(userTag));
     }

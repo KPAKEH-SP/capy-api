@@ -15,21 +15,13 @@ management:
 spring:
   application:
     name: profile-service
-  datasource:
-    driver-class-name: org.postgresql.Driver
-    url: jdbc:postgresql://postgres:5432/capy
-    username: postgres
-    password: 123456
   lifecycle:
     timeout-per-shutdown-phase: 20s
-
   liquibase:
     enabled: true
-
   jpa:
     hibernate:
       ddl-auto: none
     show-sql: true
-
-jwt:
-  secret: "..."
+  profiles:
+    active: dev

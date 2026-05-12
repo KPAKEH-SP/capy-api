@@ -8,10 +8,10 @@ import ru.ani.capy.security.JwtAutoConfiguration;
 
 @SpringBootApplication(exclude = {UserDetailsServiceAutoConfiguration.class})
 @Import(JwtAutoConfiguration.class)
-public class SocialServiceApplication {
+public class FriendsServiceApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(ru.ani.capy.socialservice.SocialServiceApplication.class, args);
+        SpringApplication.run(FriendsServiceApplication.class, args);
     }
 
 }
